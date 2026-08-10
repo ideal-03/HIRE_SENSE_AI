@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – HireSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+</head>
+<body class="app-page">
+  <div class="bg-orbs">
+    <div class="orb orb2" style="opacity:0.3"></div>
+  </div>
+  <%- include('../partials/navbar', { page: 'dashboard' }) %>
+
+  <main class="app-main">
+    <div class="dashboard-hero">
+      <div class="dash-welcome">
+        <div class="user-avatar-large"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div>
+          <h1 class="dash-title">Hello, <span class="text-glow"><%= user.name.split(' ')[0] %></span> 👋</h1>
+          <p class="dash-subtitle">Ready to analyze your resume and find your best job match?</p>
+        </div>
+      </div>
+      <a href="/upload" class="cta-primary">+ Analyze Resume</a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div>
+          <div class="stat-card-num"><%= totalReports %></div>
+          <div class="stat-card-label">Total Analyses</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div>
+          <div class="stat-card-num"><% if (recentReports.length > 0) { %><%= recentReports[0].atsScore %>/100<% } else { %>—<% } %></div>
+          <div class="stat-card-label">Latest ATS Score</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💡</div>
+        <div>
+          <div class="stat-card-num"><% if (recentReports.length > 0) { %><%= recentReports[0].extractedSkills.length %><% } else { %>—<% } %></div>
+          <div class="stat-card-label">Skills Detected</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div>
+          <div class="stat-card-num"><% if (recentReports.length > 0) { %><%= recentReports[0].matchedRoles[0] ? recentReports[0].matchedRoles[0].matchPercent + '%' : '—' %><% } else { %>—<% } %></div>
+          <div class="stat-card-label">Top Role Match</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <section class="dash-section">
+      <h2 class="section-heading">Quick Actions</h2>
+      <div class="quick-actions">
+        <a href="/upload" class="action-card action-primary">
+          <div class="action-icon">📄</div>
+          <div>
+            <div class="action-title">Analyze Resume</div>
+            <div class="action-desc">Upload PDF or DOCX to get your full analysis</div>
+          </div>
+          <span class="action-arrow">→</span>
+        </a>
+        <a href="/reports" class="action-card">
+          <div class="action-icon">📋</div>
+          <div>
+            <div class="action-title">View Reports</div>
+            <div class="action-desc">See all your past resume analyses</div>
+          </div>
+          <span class="action-arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Recent Reports -->
+    <% if (recentReports.length > 0) { %>
+    <section class="dash-section">
+      <div class="section-header-row">
+        <h2 class="section-heading">Recent Analyses</h2>
+        <a href="/reports" class="view-all-link">View All →</a>
+      </div>
+      <div class="recent-reports">
+        <% recentReports.forEach(report => { %>
+        <div class="report-card">
+          <div class="report-info">
+            <div class="report-icon">📄</div>
+            <div>
+              <div class="report-name"><%= report.resumeFileName || 'Resume Analysis' %></div>
+              <div class="report-date"><%= new Date(report.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></div>
+            </div>
+          </div>
+          <div class="report-meta">
+            <div class="ats-badge ats-<%= report.atsScore >= 70 ? 'high' : report.atsScore >= 50 ? 'mid' : 'low' %>">
+              ATS: <%= report.atsScore %>/100
+            </div>
+            <% if (report.matchedRoles[0]) { %>
+            <div class="role-badge"><%= report.matchedRoles[0].roleName %></div>
+            <% } %>
+            <a href="/result/<%= report._id %>" class="view-report-btn">View →</a>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </section>
+    <% } else { %>
+    <section class="dash-section">
+      <div class="empty-state">
+        <div class="empty-icon">🚀</div>
+        <h3>No analyses yet</h3>
+        <p>Upload your first resume to get started with AI-powered analysis</p>
+        <a href="/upload" class="cta-primary">Analyze First Resume →</a>
+      </div>
+    </section>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

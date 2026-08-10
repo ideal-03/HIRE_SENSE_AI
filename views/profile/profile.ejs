@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile – HireSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+</head>
+<body class="app-page">
+  <%- include('../partials/navbar', { page: 'profile' }) %>
+  <main class="app-main">
+    <div class="page-header">
+      <h1 class="page-title"><span class="text-glow">Profile</span></h1>
+    </div>
+    <div class="profile-card">
+      <div class="user-avatar-xl"><%= user.name.charAt(0).toUpperCase() %></div>
+      <div class="profile-info">
+        <h2><%= user.name %></h2>
+        <p><%= user.email %></p>
+      </div>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body>
+</html>

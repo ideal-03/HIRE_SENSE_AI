@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analysis Result – HireSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+  <link rel="stylesheet" href="/css/result.css"/>
+</head>
+<body class="app-page">
+  <div class="bg-orbs"><div class="orb orb2" style="opacity:0.2"></div></div>
+  <%- include('../partials/navbar', { page: 'result' }) %>
+
+  <main class="app-main result-main">
+    <!-- Header -->
+    <div class="result-header">
+      <div>
+        <h1 class="page-title">Analysis <span class="text-glow">Complete</span></h1>
+        <p class="page-subtitle">📄 <%= report.resumeFileName %> &nbsp;•&nbsp; <%= new Date(report.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></p>
+      </div>
+      <a href="/upload" class="cta-secondary">Analyze Another →</a>
+    </div>
+
+    <!-- ATS Score Hero Card -->
+    <div class="ats-hero-card">
+      <div class="ats-score-ring">
+        <svg class="score-svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#1a2744" stroke-width="10"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="<%= report.atsScore >= 70 ? '#00d4ff' : report.atsScore >= 50 ? '#f59e0b' : '#f87171' %>" stroke-width="10"
+            stroke-dasharray="<%= Math.round(report.atsScore * 3.14) %> 314"
+            stroke-dashoffset="0" stroke-linecap="round"
+            transform="rotate(-90 60 60)" class="score-arc"/>
+          <text x="60" y="55" text-anchor="middle" font-size="26" font-weight="800" fill="white" font-family="Syne"><%= report.atsScore %></text>
+          <text x="60" y="72" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="Inter">/100</text>
+        </svg>
+      </div>
+      <div class="ats-score-info">
+        <div class="ats-label-main">ATS Readiness Score</div>
+        <div class="ats-verdict">
+          <% if (report.atsScore >= 75) { %>
+            <span class="verdict-badge verdict-excellent">🌟 Excellent</span>
+            <span class="verdict-text">Your resume is ATS-ready and highly competitive!</span>
+          <% } else if (report.atsScore >= 55) { %>
+            <span class="verdict-badge verdict-good">✅ Good</span>
+            <span class="verdict-text">Solid resume. A few improvements can make it great.</span>
+          <% } else if (report.atsScore >= 35) { %>
+            <span class="verdict-badge verdict-average">⚠️ Average</span>
+            <span class="verdict-text">Your resume needs more skills and keywords.</span>
+          <% } else { %>
+            <span class="verdict-badge verdict-low">❌ Needs Work</span>
+            <span class="verdict-text">Focus on adding skills and projects to improve your score.</span>
+          <% } %>
+        </div>
+        <div class="ats-score-bar-grid">
+          <div class="ats-bar-item"><span>Skills Depth</span><div class="mini-bar"><div class="mini-bar-fill" style="width:<%= Math.min(report.extractedSkills.length * 5, 100) %>%"></div></div></div>
+          <div class="ats-bar-item"><span>Role Alignment</span><div class="mini-bar"><div class="mini-bar-fill" style="width:<%= report.matchedRoles[0] ? report.matchedRoles[0].matchPercent : 0 %>%"></div></div></div>
+          <div class="ats-bar-item"><span>Overall Score</span><div class="mini-bar"><div class="mini-bar-fill" style="width:<%= report.atsScore %>%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="result-grid">
+
+      <!-- Left Column -->
+      <div class="result-col">
+
+        <!-- Extracted Skills -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>🛠️ Detected Skills</h2>
+            <span class="badge-count"><%= report.extractedSkills.length %> found</span>
+          </div>
+          <div class="skills-cloud">
+            <% report.extractedSkills.forEach(skill => { %>
+              <span class="skill-tag skill-found"><%= skill %></span>
+            <% }) %>
+            <% if (report.extractedSkills.length === 0) { %>
+              <p class="empty-msg">No recognizable skills detected. Ensure skills are clearly listed in your resume.</p>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Missing Skills -->
+        <% if (report.missingSkills && report.missingSkills.length > 0) { %>
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>❌ Missing Skills</h2>
+            <span class="badge-count badge-red"><%= report.missingSkills.length %> missing</span>
+          </div>
+          <p class="card-note">For your best-matched role: <strong><%= report.matchedRoles[0] ? report.matchedRoles[0].roleName : 'Top Role' %></strong></p>
+          <div class="skills-cloud">
+            <% report.missingSkills.forEach(skill => { %>
+              <span class="skill-tag skill-missing"><%= skill %></span>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Suggestions -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>💡 Improvement Suggestions</h2>
+          </div>
+          <ul class="suggestion-list">
+            <% report.suggestions.forEach((s, i) => { %>
+              <li class="suggestion-item">
+                <span class="sugg-num"><%= i + 1 %></span>
+                <span><%= s %></span>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="result-col">
+
+        <!-- Job Role Matches -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>💼 Job Role Matches</h2>
+          </div>
+          <div class="role-matches">
+            <% report.matchedRoles.slice(0, 5).forEach((role, i) => { %>
+            <div class="role-match-item <%= i === 0 ? 'role-top' : '' %>">
+              <div class="role-match-header">
+                <span class="role-name-text"><%= i === 0 ? '🏆 ' : '' %><%= role.roleName %></span>
+                <span class="match-pct match-<%= role.matchPercent >= 70 ? 'high' : role.matchPercent >= 40 ? 'mid' : 'low' %>"><%= role.matchPercent %>%</span>
+              </div>
+              <div class="match-progress">
+                <div class="match-bar" style="width: <%= role.matchPercent %>%; background: <%= role.matchPercent >= 70 ? '#00d4ff' : role.matchPercent >= 40 ? '#f59e0b' : '#f87171' %>"></div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Learning Roadmap -->
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>🗺️ Learning Roadmap</h2>
+            <% if (report.matchedRoles[0]) { %>
+            <span class="badge-role"><%= report.matchedRoles[0].roleName %></span>
+            <% } %>
+          </div>
+          <div class="roadmap-steps">
+            <% report.roadmap.forEach((step, i) => { %>
+            <div class="roadmap-step">
+              <div class="roadmap-num"><%= i + 1 %></div>
+              <div class="roadmap-text"><%= step.replace(/^Step \d+:\s*/, '') %></div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Interview Topics -->
+        <% if (interviewTopics && interviewTopics.length > 0) { %>
+        <div class="result-card">
+          <div class="result-card-header">
+            <h2>🧠 Interview Topics</h2>
+            <% if (report.matchedRoles[0]) { %>
+            <span class="badge-role"><%= report.matchedRoles[0].roleName %></span>
+            <% } %>
+          </div>
+          <div class="interview-topics">
+            <% interviewTopics.forEach(topic => { %>
+              <div class="interview-topic-item">
+                <span class="topic-dot"></span>
+                <span><%= topic %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="result-actions">
+      <a href="/upload" class="cta-primary">🚀 Analyze Another Resume</a>
+      <a href="/reports" class="cta-secondary">📋 View All Reports</a>
+      <a href="/dashboard" class="cta-secondary">🏠 Dashboard</a>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

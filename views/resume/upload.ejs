@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload Resume – HireSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+</head>
+<body class="app-page">
+  <div class="bg-orbs"><div class="orb orb2" style="opacity:0.25"></div></div>
+  <%- include('../partials/navbar', { page: 'upload' }) %>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1 class="page-title">Analyze <span class="text-glow">Resume</span></h1>
+      <p class="page-subtitle">Upload your resume and get instant AI-powered insights</p>
+    </div>
+
+    <%- include('../partials/flashMessage', { error: typeof error !== 'undefined' ? error : null }) %>
+
+    <div class="upload-container">
+      <form action="/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon">📄</div>
+          <div class="drop-title">Drop your resume here</div>
+          <div class="drop-subtitle">or click to browse files</div>
+          <div class="drop-formats">Supports PDF and DOCX • Max 5MB</div>
+          <input type="file" name="resume" id="resumeFile" accept=".pdf,.docx" required style="display:none"/>
+          <button type="button" class="drop-browse-btn" onclick="document.getElementById('resumeFile').click()">
+            Browse Files
+          </button>
+          <div class="selected-file" id="selectedFile"></div>
+        </div>
+
+        <div class="upload-info-cards">
+          <div class="info-card">
+            <span class="info-icon">⚡</span>
+            <span>Instant Analysis</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">🔒</span>
+            <span>Secure & Private</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">🎯</span>
+            <span>ATS Score Included</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">📊</span>
+            <span>Full Role Matching</span>
+          </div>
+        </div>
+
+        <button type="submit" class="cta-primary upload-submit-btn" id="submitBtn">
+          🚀 Analyze My Resume
+        </button>
+      </form>
+
+      <!-- Loading overlay -->
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-box">
+          <div class="loading-spinner"></div>
+          <div class="loading-title">Analyzing your resume...</div>
+          <div class="loading-steps" id="loadingSteps">
+            <div class="loading-step active">📄 Parsing resume text</div>
+            <div class="loading-step">🔍 Detecting skills</div>
+            <div class="loading-step">💼 Matching job roles</div>
+            <div class="loading-step">📊 Calculating ATS score</div>
+            <div class="loading-step">🗺️ Generating roadmap</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>

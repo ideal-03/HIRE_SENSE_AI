@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saved Reports – HireSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="/css/dashboard.css"/>
+</head>
+<body class="app-page">
+  <div class="bg-orbs"><div class="orb orb2" style="opacity:0.2"></div></div>
+  <%- include('../partials/navbar', { page: 'reports' }) %>
+
+  <main class="app-main">
+    <div class="page-header">
+      <h1 class="page-title">Saved <span class="text-glow">Reports</span></h1>
+      <p class="page-subtitle">All your resume analyses in one place</p>
+    </div>
+
+    <% if (reports.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No reports yet</h3>
+        <p>Upload and analyze your resume to generate your first report</p>
+        <a href="/upload" class="cta-primary">Analyze Resume →</a>
+      </div>
+    <% } else { %>
+    <div class="reports-list">
+      <% reports.forEach(report => { %>
+      <div class="full-report-card">
+        <div class="report-card-left">
+          <div class="report-file-icon">📄</div>
+          <div class="report-details">
+            <div class="report-filename"><%= report.resumeFileName || 'Resume Analysis' %></div>
+            <div class="report-date-full">Analyzed on <%= new Date(report.createdAt).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) %></div>
+            <div class="report-tags">
+              <% report.extractedSkills.slice(0, 5).forEach(skill => { %>
+                <span class="skill-tag-sm"><%= skill %></span>
+              <% }) %>
+              <% if (report.extractedSkills.length > 5) { %>
+                <span class="skill-tag-sm skill-more">+<%= report.extractedSkills.length - 5 %> more</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+        <div class="report-card-right">
+          <div class="report-score-block">
+            <div class="report-score ats-score-badge ats-<%= report.atsScore >= 70 ? 'high' : report.atsScore >= 50 ? 'mid' : 'low' %>">
+              ATS <%= report.atsScore %>/100
+            </div>
+            <% if (report.matchedRoles[0]) { %>
+            <div class="report-top-role"><%= report.matchedRoles[0].roleName %> — <%= report.matchedRoles[0].matchPercent %>%</div>
+            <% } %>
+          </div>
+          <div class="report-card-actions">
+            <a href="/result/<%= report._id %>" class="view-report-btn">View Report →</a>
+            <form action="/reports/delete/<%= report._id %>" method="POST" onsubmit="return confirm('Delete this report?')">
+              <button type="submit" class="delete-report-btn">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <script src="/js/main.js"></script>
+</body>
+</html>
